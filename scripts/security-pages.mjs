@@ -46,7 +46,8 @@ const CATEGORIES = {
   ruby: 'Ruby',
   rust: 'Rust',
   os: 'Operating systems',
-  network: 'Networking & servers',
+  network: 'Network software & protocols',
+  'servers-infra': 'Servers & infrastructure',
   software: 'Software',
 }
 const CAT_ORDER = Object.keys(CATEGORIES)
