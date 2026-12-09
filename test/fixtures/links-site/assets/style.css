@@ -1,0 +1,2 @@
+@font-face { font-family: fixture; src: url("fonts/gone.woff2") format("woff2"); }
+body { font-family: fixture, sans-serif; background: url(ok.svg); }

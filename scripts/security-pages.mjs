@@ -113,6 +113,9 @@ const LOGO = size =>
   `<path d="M20 5.5c5.5 3.4 8 7.6 8 12 0 .9-.1 1.8-.3 2.7H20V5.5z" fill="var(--rose)"/>` +
   `<rect x="18.4" y="18" width="3.2" height="15" rx="1.6" fill="var(--ink)"/></svg>`
 
+// The game link follows VITE_GAME like src/shared/sections.js, so these pages share the menu of the rest of the site.
+const gameOn = () => /^(true|1)$/i.test(process.env.VITE_GAME || '')
+
 function header() {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <p class="site-wip" role="note">Work in progress — the site is taking shape.</p>
@@ -125,7 +128,7 @@ function header() {
         <ul>
           <li><a href="/manifesto/">Manifesto</a></li>
           <li><a href="/security/" aria-current="page">Security</a></li>
-          <li><span class="nav-soon">Game<span class="soon-tag">soon</span></span></li>
+          <li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="nav-soon">Game<span class="soon-tag">soon</span></span>'}</li>
         </ul>
       </nav>
     </header>`
@@ -141,7 +144,7 @@ function footer() {
         <div class="foot-col"><h2>Sections</h2><ul>
           <li><a href="/manifesto/">Manifesto</a></li>
           <li><a href="/security/">Security</a></li>
-          <li><span class="foot-muted">Game · soon</span></li>
+          <li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="foot-muted">Game · soon</span>'}</li>
         </ul></div>
         <div class="foot-col"><h2>Security</h2><ul>
           <li><a href="/security/">Latest notes</a></li>

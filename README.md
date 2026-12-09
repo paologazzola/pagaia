@@ -45,6 +45,12 @@ ssh -L 4173:localhost:4173 pagaia-dev-vpn   # then open http://localhost:4173 (p
 ssh -L 5173:localhost:5173 pagaia-dev-vpn   # then open http://localhost:5173 (dev:full)
 ```
 
+## Navigation and link check
+
+`npm run check:links -- <baseURL>` crawls a running site; `npm run check:links -- --dist dist` serves a built dist/ locally and crawls that. It starts at `/`, follows every same-origin link in the rendered DOM and the sitemap entries, and reports non-200 pages, links to missing routes, fragment links whose id is missing (a `data-cat` filter key also counts as a target), main-menu entries that some pages lack, console errors, failed assets and sitemap pages that nothing links to (warning). Exit status 1 means errors. External links are not fetched (`--list-external` prints them), and neither is anything a same-origin URL redirects to on another origin: redirects are followed by hand, same-origin only, and in the browser every request to another origin is aborted, with an off-site redirect reported as an error. Other options: `--max-pages`, `--timeout`, `--json`, `--mode auto|browser|static`, `--strict`.
+
+Pages are rendered in headless Chromium through playwright-core, which downloads no browser: install one (Debian: `apt install chromium`) or point `PAGAIA_CHROMIUM` at it. Without a browser, `auto` mode falls back to a static check and says so. The static check reads the served HTML and the href literals in the scripts, and verifies the same-origin scripts, stylesheets, icons, `<img src>` and `srcset` candidates, `<source>`, media posters and the `url(...)` and `@import` references of same-origin CSS (fonts, images); it cannot see console errors, the final DOM or script-drawn menus. A 404 on a route that only a script declares is a warning in static mode and an error with `--strict`, the release profile: release checks should run `--mode browser --strict`. The test in `test/check-links.test.js` uses a small fixture site; its browser part is skipped when no Chromium is found.
+
 ## Production build
 
 Run `npm run build` to generate optimized static files in dist/. Use `npm run preview` for a local preview.
