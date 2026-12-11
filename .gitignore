@@ -39,3 +39,4 @@ yarn-error.log*
 
 # generated from content/security at build time
 /security/
+/projects/

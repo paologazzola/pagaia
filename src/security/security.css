@@ -66,7 +66,7 @@
 
 /* Index list as editorial cards. */
 .sec-list { list-style: none; display: grid; gap: 14px; }
-.sec-list li {
+.sec-list > li {
   background: var(--card);
   border: 2.5px solid var(--ink);
   border-radius: var(--radius);

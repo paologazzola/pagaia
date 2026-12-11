@@ -7,6 +7,7 @@ import { SECTIONS } from './sections.js'
 const NAV = [
   SECTIONS.manifesto && { href: '/manifesto/', label: 'Manifesto', id: 'manifesto' },
   SECTIONS.security && { href: '/security/', label: 'Security', id: 'security' },
+  SECTIONS.projects && { href: '/projects/', label: 'Projects', id: 'projects' },
   SECTIONS.game ? { href: '/game/', label: 'Game', id: 'game' } : { label: 'Game', id: 'game', soon: true },
 ].filter(Boolean)
 

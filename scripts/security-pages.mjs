@@ -13,7 +13,7 @@ const MAX_BANNER_BYTES = 2 * 1024 * 1024
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 const REQUIRED = ['slug', 'cve', 'title', 'revision', 'digest', 'body_md', 'body_html', 'patch_status', 'approved_at']
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 const day = iso => (iso || '').slice(0, 10)
 
@@ -113,10 +113,13 @@ const LOGO = size =>
   `<path d="M20 5.5c5.5 3.4 8 7.6 8 12 0 .9-.1 1.8-.3 2.7H20V5.5z" fill="var(--rose)"/>` +
   `<rect x="18.4" y="18" width="3.2" height="15" rx="1.6" fill="var(--ink)"/></svg>`
 
-// The game link follows VITE_GAME like src/shared/sections.js, so these pages share the menu of the rest of the site.
+// The security, projects and game links follow VITE_SECURITY, VITE_PROJECTS and VITE_GAME like src/shared/sections.js, so these pages share the menu of the rest of the site.
+const securityOn = () => /^(true|1)$/i.test(process.env.VITE_SECURITY || '')
 const gameOn = () => /^(true|1)$/i.test(process.env.VITE_GAME || '')
+const projectsOn = () => /^(true|1)$/i.test(process.env.VITE_PROJECTS || '')
 
-function header() {
+export function header(current = 'security') {
+  const cur = id => (id === current ? ' aria-current="page"' : '')
   return `<a class="skip-link" href="#main">Skip to content</a>
     <p class="site-wip" role="note">Work in progress — the site is taking shape.</p>
     <header class="site-header">
@@ -127,14 +130,13 @@ function header() {
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="/manifesto/">Manifesto</a></li>
-          <li><a href="/security/" aria-current="page">Security</a></li>
-          <li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="nav-soon">Game<span class="soon-tag">soon</span></span>'}</li>
+          ${securityOn() ? `<li><a href="/security/"${cur('security')}>Security</a></li>\n          ` : ''}${projectsOn() ? `<li><a href="/projects/"${cur('projects')}>Projects</a></li>\n          ` : ''}<li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="nav-soon">Game<span class="soon-tag">soon</span></span>'}</li>
         </ul>
       </nav>
     </header>`
 }
 
-function footer() {
+export function footer() {
   return `<footer class="site-footer">
       <div class="foot-wrap">
         <div class="foot-brand">
@@ -143,15 +145,15 @@ function footer() {
         </div>
         <div class="foot-col"><h2>Sections</h2><ul>
           <li><a href="/manifesto/">Manifesto</a></li>
-          <li><a href="/security/">Security</a></li>
-          <li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="foot-muted">Game · soon</span>'}</li>
+          <li>${securityOn() ? '<a href="/security/">Security</a>' : '<span class="foot-muted">Security · soon</span>'}</li>
+          ${projectsOn() ? '<li><a href="/projects/">Projects</a></li>\n          ' : ''}<li>${gameOn() ? '<a href="/game/">Game</a>' : '<span class="foot-muted">Game · soon</span>'}</li>
         </ul></div>
-        <div class="foot-col"><h2>Security</h2><ul>
+        ${securityOn() ? `<div class="foot-col"><h2>Security</h2><ul>
           <li><a href="/security/">Latest notes</a></li>
           <li><a href="/security/#selection">How we select</a></li>
           <li><a href="/security/#sources">Sources</a></li>
         </ul></div>
-        <div class="foot-col"><h2>About</h2><ul>
+        ` : ''}        <div class="foot-col"><h2>About</h2><ul>
           <li><a href="/manifesto/">What is Pagaia</a></li>
           <li><span class="foot-muted">Contact · soon</span></li>
           <li><span class="foot-muted">RSS · soon</span></li>
@@ -161,9 +163,9 @@ function footer() {
     </footer>`
 }
 
-const SITE = 'https://pagaia.xyz'
+export const SITE = 'https://pagaia.xyz'
 
-function page({ title, description, body, path = '/', image }) {
+export function page({ title, description, body, path = '/', image, current = 'security', entry = '/src/security/main.js' }) {
   const url = SITE + path
   const img = image || { url: `${SITE}/og.png`, width: 1200, height: 630 }
   return `<!doctype html>
@@ -190,10 +192,10 @@ function page({ title, description, body, path = '/', image }) {
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
     <meta name="twitter:image" content="${esc(img.url)}" />${img.alt ? `\n    <meta name="twitter:image:alt" content="${esc(img.alt)}" />` : ''}
-    <script type="module" src="/src/security/main.js"></script>
+    <script type="module" src="${entry}"></script>
   </head>
   <body>
-    ${header()}
+    ${header(current)}
     <main id="main" class="sec">
 ${body}
     </main>

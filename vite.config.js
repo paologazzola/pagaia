@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { generateSecurityPages, copyBanners } from './scripts/security-pages.mjs'
+import { generateProjectsPages, projectUrls } from './scripts/projects-pages.mjs'
 
 // One HTML entry per section, so every route is a real file that survives a direct refresh
 // on any static host.
@@ -21,6 +22,13 @@ const gameOn = flag('VITE_GAME')
 const security = securityOn
   ? generateSecurityPages(root)
   : (rmSync(fileURLToPath(new URL('./security', import.meta.url)), { recursive: true, force: true }), {})
+
+// The projects section (/projects/) follows the same rule with VITE_PROJECTS: when
+// it is unset no page, navigation entry or sitemap entry exists.
+const projectsOn = flag('VITE_PROJECTS')
+const projects = projectsOn
+  ? generateProjectsPages(root)
+  : (rmSync(fileURLToPath(new URL('./projects', import.meta.url)), { recursive: true, force: true }), {})
 
 // The home shows the latest security notes. Their summary (card fields only, no
 // article body) is injected at build time, and only when the section is enabled,
@@ -56,7 +64,7 @@ function sitemapPlugin() {
     closeBundle() {
       const base = 'https://pagaia.xyz'
       const today = new Date().toISOString().slice(0, 10)
-      const urls = ['/', '/manifesto/', ...(gameOn ? ['/game/'] : []), ...securityUrls()]
+      const urls = ['/', '/manifesto/', ...(gameOn ? ['/game/'] : []), ...securityUrls(), ...projectUrls(root, projectsOn)]
       const xml =
         '<?xml version="1.0" encoding="UTF-8"?>\n' +
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -80,6 +88,7 @@ export default defineConfig({
         manifesto: page('./manifesto/index.html'),
         ...(gameOn ? { game: page('./game/index.html') } : {}),
         ...security,
+        ...projects,
       },
     },
   },
