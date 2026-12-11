@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { generateSecurityPages } from '../scripts/security-pages.mjs'
 
-const SAMPLE = join(import.meta.dirname, '..', 'content', 'security', 'cve-2024-6387.json')
+// A copy of a real note, so the test does not depend on what is published.
+const SAMPLE = join(import.meta.dirname, 'fixtures', 'security', 'sample-note.json')
 
 test('servers-infra and network notes keep their area, label and filter', () => {
   const root = mkdtempSync(join(tmpdir(), 'pagaia-sec-'))
